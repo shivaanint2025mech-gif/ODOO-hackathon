@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  trips Trip[]
+}
+
+model Trip {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  startDate   DateTime
+  endDate     DateTime
+  createdAt   DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  budgets          BudgetItem[]
+  notes            Note[]
+  packingItems     PackingItem[]
+  itineraryItems   ItineraryItem[]
+  sharedItineraries SharedItinerary[]
+}
+
+model BudgetItem {
+  id        Int      @id @default(autoincrement())
+  tripId    Int
+  category  String
+  estimated Float
+  actual    Float
+  createdAt DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id])
+}
+
+model Note {
+  id        Int      @id @default(autoincrement())
+  tripId    Int
+  title     String?
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip Trip @relation(fields: [tripId], references: [id])
+}
+
+model PackingItem {
+  id        Int      @id @default(autoincrement())
+  tripId    Int
+  name      String
+  quantity  Int      @default(1)
+  category  String?
+  packed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id])
+}
+
+model ItineraryItem {
+  id          Int      @id @default(autoincrement())
+  tripId      Int
+  title       String
+  description String?
+  day         Int
+  startTime   String?
+  endTime     String?
+  location    String?
+  createdAt   DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id])
+}
+
+model SharedItinerary {
+  id          Int      @id @default(autoincrement())
+  tripId      Int
+  slug        String   @unique
+  title       String
+  description String?
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id])
+}
